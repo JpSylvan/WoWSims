@@ -418,6 +418,16 @@ update-highs: node_modules
 test: $(OUT_DIR)/lib.wasm.gz binary_dist/dist.go
 	GOARCH=amd64 go test --tags=with_db ./sim/...
 
+# Profiles the class benchmarks into sim/web/default.pgo, which `go build` optimizes the web server with. An old profile
+# still builds a sim with the same results, so run it only after a change to the sim's hot paths.
+PGO_PACKAGES := druid/feralbear druid/feralcat mage paladin/protection paladin/retribution warrior/dps warrior/protection
+PGO_PROFILES := $(foreach p,$(PGO_PACKAGES),bin/pgo/$(subst /,_,$(p)).prof)
+.PHONY: pgo
+pgo: sim/core/proto/api.pb.go
+	mkdir -p bin/pgo
+	$(foreach p,$(PGO_PACKAGES),go test --tags=with_db ./sim/$(p) -run NONE -bench . -benchtime 3s -o bin/pgo/sim.test -cpuprofile $(CURDIR)/bin/pgo/$(subst /,_,$(p)).prof &&) \
+		go tool pprof -proto $(PGO_PROFILES) > sim/web/default.pgo
+
 .PHONY: update-tests
 update-tests:
 	find . -name "*.results" -type f -delete
