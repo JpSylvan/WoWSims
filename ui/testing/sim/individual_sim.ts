@@ -31,7 +31,7 @@ export const serveRealDatabase = () => {
 	serveDatabase(UIDatabase.fromJson(JSON.parse(readFileSync(dbPath, 'utf8'))));
 };
 
-const BARE_CONFIG = {
+export const BARE_CONFIG = {
 	autoRotation: () => APLRotation.create(),
 	epStats: [],
 	presets: { epWeights: [] },

@@ -21,6 +21,7 @@ import { ItemNoticeIcon } from '../GearPicker/ItemNoticeIcon';
 import { NameDescriptionLabel } from '../ItemCell';
 import { VersusChips } from '../VersusChips';
 import { DiscoveredDot } from './DiscoveredDot';
+import { DpsCell, type DpsCellProps } from './DpsCell';
 import { EpCell, type EpCellProps } from './EpCell';
 import { ItemSource } from './ItemSource';
 import { RowActions, type RowActionsProps } from './RowActions';
@@ -44,6 +45,8 @@ export interface ItemListRowViewProps extends RowActionsProps {
 	source?: ReactNode;
 	/** Omitted for a slot the list computes no EP for. */
 	ep?: EpCellProps;
+	/** The simmed DPS column. Omitted for a list with none. */
+	dps?: DpsCellProps;
 }
 
 export const ItemListRowView = ({
@@ -60,6 +63,7 @@ export const ItemListRowView = ({
 	versus,
 	source,
 	ep,
+	dps,
 	...actions
 }: ItemListRowViewProps) => (
 	<>
@@ -94,6 +98,7 @@ export const ItemListRowView = ({
 			</div>
 		)}
 		{ep && <EpCell {...ep} />}
+		{dps && <DpsCell {...dps} />}
 		<RowActions {...actions} />
 		<FakeLink onActivate={onEquip} testId="selector-modal-list-item-row-link" />
 	</>
@@ -104,6 +109,7 @@ export interface ItemListRowProps {
 	label: SelectorModalTabs;
 	active: boolean;
 	ep?: EpCellProps;
+	dps?: DpsCellProps;
 	favourited: boolean;
 	favouriteTooltipId: string;
 	compareTooltipId: string;
@@ -120,6 +126,7 @@ export const ItemListRow = ({
 	label,
 	active,
 	ep,
+	dps,
 	favourited,
 	favouriteTooltipId,
 	compareTooltipId,
@@ -173,6 +180,7 @@ export const ItemListRow = ({
 			versus={item && <VersusChips item={item} />}
 			source={sourceItem && <ItemSource item={sourceItem} sim={host.sim} faction={faction} />}
 			ep={ep}
+			dps={dps}
 			favourited={favourited}
 			favouriteTooltipId={favouriteTooltipId}
 			onToggleFavourite={onToggleFavourite}

@@ -2233,10 +2233,65 @@
 								},
 								"ep": {
 									"type": "string"
+								},
+								"dps": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["ilvl", "item", "source", "ep"]
+							"required": ["ilvl", "item", "source", "ep", "dps"]
+						},
+						"item_dps": {
+							"type": "object",
+							"properties": {
+								"calculate": {
+									"type": "string"
+								},
+								"calculate_one": {
+									"type": "string"
+								},
+								"calculate_other": {
+									"type": "string"
+								},
+								"sim_next": {
+									"type": "string"
+								},
+								"sim_next_one": {
+									"type": "string"
+								},
+								"sim_next_other": {
+									"type": "string"
+								},
+								"timed": {
+									"type": "string"
+								},
+								"done": {
+									"type": "string"
+								},
+								"stop": {
+									"type": "string"
+								},
+								"time_left": {
+									"type": "string"
+								},
+								"tooltip": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": [
+								"calculate",
+								"calculate_one",
+								"calculate_other",
+								"sim_next",
+								"sim_next_one",
+								"sim_next_other",
+								"timed",
+								"done",
+								"stop",
+								"time_left",
+								"tooltip"
+							]
 						},
 						"sorted_ascending": {
 							"type": "string"
@@ -2331,6 +2386,7 @@
 						"filters_button_active",
 						"unequip_item",
 						"table_headers",
+						"item_dps",
 						"sorted_ascending",
 						"sorted_descending",
 						"more_sources",

@@ -67,6 +67,10 @@ WATCH=1 make webworkers
 # It does this by first doing make dist/forever and then copying all those files to binary_dist/forever and loading all the files in that directory into its binary on compile.
 make wowsimforever
 
+# Profiles the class benchmarks into sim/web/default.pgo, which `go build` optimizes the 'wowsimforever' binary with.
+# Run it after a change to the sim's hot paths. An old profile gives the same results, only slower.
+make pgo
+
 # Using the --usefs flag will instead of hosting the client built into the binary, it will host whatever code is found in the /dist directory.
 # Use --wasm to host the client with the wasm simulator.
 # The server also disables all caching so that refreshes should pickup any changed files in dist/. The client will still call to the server to run simulations so you can iterate more quickly on client changes.

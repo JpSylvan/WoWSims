@@ -623,7 +623,21 @@
 				"ilvl": "ILvl",
 				"item": "Item",
 				"source": "Source",
-				"ep": "EP"
+				"ep": "EP",
+				"dps": "DPS"
+			},
+			"item_dps": {
+				"calculate": "Get DPS of {{count}} items",
+				"calculate_one": "Get DPS of {{count}} item",
+				"calculate_other": "Get DPS of {{count}} items",
+				"sim_next": "Sim the next {{count}} items",
+				"sim_next_one": "Sim the next {{count}} item",
+				"sim_next_other": "Sim the next {{count}} items",
+				"timed": "{{label}} (~{{duration}})",
+				"done": "All items simmed",
+				"stop": "Stop",
+				"time_left": "{{progress}}, {{duration}} left",
+				"tooltip": "DPS with each listed item equipped in this slot, and the difference to your current gear. In a long list, the best items and those with a special effect are simulated. The rest are estimated from their stats and show a ~. A grey difference is within its margin of error. Only the items the search and filters show count."
 			},
 			"sorted_ascending": "sorted ascending",
 			"sorted_descending": "sorted descending",

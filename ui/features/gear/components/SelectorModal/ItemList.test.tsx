@@ -60,6 +60,12 @@ vi.mock('./ItemListRow', () => ({
 	),
 }));
 
+const simmed = vi.hoisted(() => new Map<number, { dps: number; delta: number; clear: boolean; estimated: boolean }>());
+vi.mock('../../hooks/useItemDps', () => ({ useItemDps: () => simmed }));
+vi.mock('./ItemDpsAction', () => ({
+	ItemDpsAction: ({ items, onStart }: any) => <button type="button" data-sim-items={items.map((entry: any) => entry.name).join(',')} onClick={onStart} />,
+}));
+
 const filtersMenu = vi.hoisted(() => ({ opens: [] as boolean[], setOpen: null as ((open: boolean) => void) | null }));
 vi.mock('../FiltersMenu', async importOriginal => ({
 	...(await importOriginal<typeof import('../FiltersMenu')>()),
@@ -137,16 +143,20 @@ describe('ItemList', () => {
 		equipped = null as EquippedItem | null,
 		over = {} as Partial<SelectorTab>,
 		itemSlots = undefined as readonly ItemSlot[] | undefined,
+		simsItems = false,
 	} = {}) =>
 		render(
 			<SimHostProvider host={host}>
-				<ItemList tab={tab(label, over)} slot={slot} itemSlots={itemSlots} equippedItem={equipped} />
+				<ItemList tab={tab(label, over)} slot={slot} itemSlots={itemSlots} equippedItem={equipped} simsItems={simsItems} />
 			</SimHostProvider>,
 		);
+
+	const simButton = (container: HTMLElement) => container.querySelector<HTMLElement>('[data-sim-items]');
 
 	const names = (container: HTMLElement) => Array.from(container.querySelectorAll('[data-row]')).map(node => (node as HTMLElement).dataset.row);
 
 	beforeEach(() => {
+		simmed.clear();
 		filtersMenu.opens.length = 0;
 		filters = DatabaseFilters.create({});
 		setFilters = vi.fn((next: DatabaseFilters) => {
@@ -174,6 +184,25 @@ describe('ItemList', () => {
 				getFaction: () => (realStore.getState().players[0]?.race == Race.RaceOrc ? Faction.Horde : Faction.Alliance),
 			},
 		});
+	});
+
+	it('offers to sim only the rows the filters and the phase leave', () => {
+		(host.player as any).filterItemData = (idxs: number[], itemAt: (index: number) => Item) => idxs.filter(index => itemAt(index).id !== 1);
+		const { container } = setup({ simsItems: true, over: { itemData: [...ROWS, row(4, 'Delta', 530, 6)] } });
+		expect(simButton(container)?.dataset.simItems).toBe('Beta,Gamma');
+	});
+
+	it('sorts by simmed DPS once a run starts', () => {
+		simmed.set(1, { dps: 900, delta: 0, clear: false, estimated: false }).set(3, { dps: 1000, delta: 100, clear: true, estimated: false });
+		const { container } = setup({ simsItems: true });
+		expect(names(container)).toEqual(['Beta', 'Gamma', 'Alpha']);
+		act(() => simButton(container)!.click());
+		expect(names(container)).toEqual(['Gamma', 'Alpha', 'Beta']);
+	});
+
+	it('offers no sim on the enchants tab, nor in a list that is not the worn gear', () => {
+		expect(simButton(setup({ simsItems: true, label: SelectorModalTabs.Enchants }).container)).toBeNull();
+		expect(simButton(setup().container)).toBeNull();
 	});
 
 	it('keeps a row of a list over several slots when it passes the filters in a slot it fits', () => {
