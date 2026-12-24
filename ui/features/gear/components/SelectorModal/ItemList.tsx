@@ -235,6 +235,8 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem, simsItems = false
 		areaTypes,
 	]);
 
+	const listedItems = useMemo(() => itemsToDisplay.map(index => itemData[index].item as unknown as Item), [itemsToDisplay, itemData]);
+
 	const showEPOptions = slotSortsByEP(slot);
 	const equipped = equippedToItem(equippedItem);
 	const equippedId = getItemIdByItemType(label, equipped);
@@ -287,10 +289,8 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem, simsItems = false
 					canSim && (
 						<ItemDpsAction
 							slot={slot}
-							items={itemsToDisplay
-								.map(index => itemData[index])
-								.filter(row => !itemDps.has(row.id))
-								.map(row => row.item as unknown as Item)}
+							items={listedItems}
+							itemDps={itemDps}
 							onStart={() => {
 								setSortBy(ItemListSortBy.DPS);
 								setSortDirection(SortDirection.DESC);

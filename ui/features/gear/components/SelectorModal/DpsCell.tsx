@@ -14,8 +14,11 @@ export const DpsCell = ({ value }: DpsCellProps) => {
 	const tone = value?.clear ? delta?.tone : undefined;
 	return (
 		<div className="flex w-24 items-center max-md:w-20" data-testid="selector-modal-list-item-dps">
-			<span className={value ? 'text-white' : 'text-gray-400'} data-testid="selector-modal-list-item-dps-value">
-				{value ? Math.round(value.dps).toString() : '–'}
+			<span
+				className={value && !value.estimated ? 'text-white' : 'text-gray-400'}
+				data-testid="selector-modal-list-item-dps-value"
+				data-estimated={value?.estimated ? '' : undefined}>
+				{value ? `${value.estimated ? '~' : ''}${Math.round(value.dps)}` : '–'}
 			</span>
 			<span
 				className={clsx('ml-1 text-xs', tone ? toneTextClass(tone) : 'text-gray-400')}

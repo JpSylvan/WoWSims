@@ -60,7 +60,7 @@ vi.mock('./ItemListRow', () => ({
 	),
 }));
 
-const simmed = vi.hoisted(() => new Map<number, { dps: number; delta: number; clear: boolean }>());
+const simmed = vi.hoisted(() => new Map<number, { dps: number; delta: number; clear: boolean; estimated: boolean }>());
 vi.mock('../../hooks/useItemDps', () => ({ useItemDps: () => simmed }));
 vi.mock('./ItemDpsAction', () => ({
 	ItemDpsAction: ({ items, onStart }: any) => <button type="button" data-sim-items={items.map((entry: any) => entry.name).join(',')} onClick={onStart} />,
@@ -186,15 +186,14 @@ describe('ItemList', () => {
 		});
 	});
 
-	it('offers to sim only the rows the filters and the phase leave, without the ones that hold a DPS', () => {
+	it('offers to sim only the rows the filters and the phase leave', () => {
 		(host.player as any).filterItemData = (idxs: number[], itemAt: (index: number) => Item) => idxs.filter(index => itemAt(index).id !== 1);
-		simmed.set(2, { dps: 1000, delta: 0, clear: false });
 		const { container } = setup({ simsItems: true, over: { itemData: [...ROWS, row(4, 'Delta', 530, 6)] } });
-		expect(simButton(container)?.dataset.simItems).toBe('Gamma');
+		expect(simButton(container)?.dataset.simItems).toBe('Beta,Gamma');
 	});
 
 	it('sorts by simmed DPS once a run starts', () => {
-		simmed.set(1, { dps: 900, delta: 0, clear: false }).set(3, { dps: 1000, delta: 100, clear: true });
+		simmed.set(1, { dps: 900, delta: 0, clear: false, estimated: false }).set(3, { dps: 1000, delta: 100, clear: true, estimated: false });
 		const { container } = setup({ simsItems: true });
 		expect(names(container)).toEqual(['Beta', 'Gamma', 'Alpha']);
 		act(() => simButton(container)!.click());

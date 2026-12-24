@@ -2244,22 +2244,25 @@
 						"item_dps": {
 							"type": "object",
 							"properties": {
-								"simulate": {
+								"calculate": {
 									"type": "string"
 								},
-								"simulate_one": {
+								"calculate_one": {
 									"type": "string"
 								},
-								"simulate_other": {
+								"calculate_other": {
 									"type": "string"
 								},
-								"simulate_timed": {
+								"sim_next": {
 									"type": "string"
 								},
-								"simulate_timed_one": {
+								"sim_next_one": {
 									"type": "string"
 								},
-								"simulate_timed_other": {
+								"sim_next_other": {
+									"type": "string"
+								},
+								"timed": {
 									"type": "string"
 								},
 								"done": {
@@ -2277,12 +2280,13 @@
 							},
 							"additionalProperties": false,
 							"required": [
-								"simulate",
-								"simulate_one",
-								"simulate_other",
-								"simulate_timed",
-								"simulate_timed_one",
-								"simulate_timed_other",
+								"calculate",
+								"calculate_one",
+								"calculate_other",
+								"sim_next",
+								"sim_next_one",
+								"sim_next_other",
+								"timed",
 								"done",
 								"stop",
 								"time_left",

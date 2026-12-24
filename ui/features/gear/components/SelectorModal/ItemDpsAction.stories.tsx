@@ -7,7 +7,7 @@ const meta = {
 	title: 'Features/Gear/SelectorModal/Components/ItemDpsAction',
 	component: ItemDpsActionView,
 	tags: ['autodocs'],
-	args: { count: 43, progress: null, onRun: fn(), onStop: fn() },
+	args: { missing: 43, estimated: 0, progress: null, onRun: fn(), onStop: fn() },
 } satisfies Meta<typeof ItemDpsActionView>;
 
 export default meta;
@@ -30,4 +30,6 @@ export const Running: Story = {
 	},
 };
 
-export const AllSimmed: Story = { args: { count: 0 } };
+export const OnlyEstimatesLeft: Story = { args: { missing: 0, estimated: 380, seconds: 9 } };
+
+export const AllSimmed: Story = { args: { missing: 0, estimated: 0 } };
