@@ -7,6 +7,7 @@ import { EquippedItem } from '@sim/proto/equipped_item';
 import { baseIlvl } from '@sim/proto/items';
 
 import { GearData, ItemData } from '../types';
+import { equippedWith } from './item_dps';
 
 export const itemsTabData = (player: Player<any>, gearData: GearData, items: Item[]): ItemData<Item, string>[] =>
 	items.map(item => {
@@ -23,9 +24,7 @@ export const itemsTabData = (player: Player<any>, gearData: GearData, items: Ite
 			phase: item.phase,
 			ignoreEPFilter: false,
 			onEquip: item => {
-				const current = gearData.getEquippedItem();
-				const equipped = current ? current.withItem(item) : new EquippedItem({ item });
-				gearData.equipItem(equipped.withRandomSuffix(player.getBestRandomSuffix(item)));
+				gearData.equipItem(equippedWith(player, gearData.getEquippedItem(), item));
 			},
 		};
 	});

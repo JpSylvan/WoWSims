@@ -22,6 +22,7 @@ import type { ReactNode } from 'react';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 
 import { useFiltersMenuPlayerProps } from '../../hooks/useFiltersMenuPlayerProps';
+import { useItemDps } from '../../hooks/useItemDps';
 import { activeFilterCount, filtersMenuRows } from '../../model/active_filters';
 import { applyFavourite, isItemFavourited } from '../../model/favourites';
 import { getItemIdByItemType } from '../../model/item_ids';
@@ -30,6 +31,7 @@ import { defaultSortBy, ItemListSortBy, slotSortsByEP, sortItemIdxs } from '../.
 import { phaseOptions } from '../../model/phase_options';
 import { type ItemDataFields, type ItemListType, SelectorModalTabs } from '../../types';
 import { FiltersButton, FiltersMenu } from '../FiltersMenu';
+import { ItemDpsAction } from './ItemDpsAction';
 import { ItemListHeaderRow } from './ItemListHeaderRow';
 import { ItemListRow } from './ItemListRow';
 import { removeButtonLabel, type SelectorTab } from './utils';
@@ -61,6 +63,8 @@ export interface ItemListToolbarViewProps {
 	phase: number;
 	onPhaseChange: (phase: number) => void;
 	toggles: ReadonlyArray<ItemListToggle>;
+	/** Runs the listed items' sims. */
+	simAction?: ReactNode;
 	/** The remove button renders only beside one. */
 	remove?: { label: string; onClick: () => void };
 }
@@ -74,6 +78,7 @@ export const ItemListToolbarView = ({
 	phase,
 	onPhaseChange,
 	toggles,
+	simAction,
 	remove,
 }: ItemListToolbarViewProps) => {
 	return (
@@ -107,6 +112,7 @@ export const ItemListToolbarView = ({
 					onChange={toggle.onChange}
 				/>
 			))}
+			{simAction}
 			{remove && (
 				<Button
 					variant="danger"
@@ -136,9 +142,11 @@ export interface ItemListProps {
 	// when absent.
 	itemSlots?: readonly ItemSlot[];
 	equippedItem: EquippedItem | null;
+	/** Whether the items tab offers to sim its items in the opened slot of the player's gear. */
+	simsItems?: boolean;
 }
 
-export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) => {
+export const ItemList = ({ tab, slot, itemSlots, equippedItem, simsItems = false }: ItemListProps) => {
 	const host = useSimHost();
 	const player = host.player;
 	const sim = player.sim;
@@ -161,6 +169,9 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 	const areaTypes = useEncounterAreaTypes();
 
 	const isFavourited = useCallback((row: ItemDataFields<ItemListType>) => isItemFavourited(filters, label, row), [filters, label]);
+
+	const canSim = simsItems && label === SelectorModalTabs.Items && !player.getPlayerSpec().isHealingSpec;
+	const itemDps = useItemDps(canSim ? { slot, itemData } : null);
 
 	const itemsToDisplay = useMemo(() => {
 		let idxs = itemData.map((_, index) => index);
@@ -195,7 +206,7 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 					factionId => sim.db.getRepFaction(factionId)?.name,
 				),
 		);
-		return sortItemIdxs(idxs, itemData, { sortBy, sortDirection, computeEP, isFavourited });
+		return sortItemIdxs(idxs, itemData, { sortBy, sortDirection, computeEP, dpsOf: row => itemDps.get(row.id)?.dps, isFavourited });
 		// `filters` is named here even though the body never reads it: `player.filterItemData` and
 		// `player.filterEnchantData` reach `sim.getFilters()` internally, so a filter change has to
 		// rebuild this. Deleting it leaves correctness resting on `isFavourited` happening to close
@@ -216,6 +227,7 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 		sortBy,
 		sortDirection,
 		computeEP,
+		itemDps,
 		isFavourited,
 		filters,
 		race,
@@ -271,11 +283,27 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 				phase={phase}
 				onPhaseChange={next => sim.setPhase(next)}
 				toggles={toggles}
+				simAction={
+					canSim && (
+						<ItemDpsAction
+							slot={slot}
+							items={itemsToDisplay
+								.map(index => itemData[index])
+								.filter(row => !itemDps.has(row.id))
+								.map(row => row.item as unknown as Item)}
+							onStart={() => {
+								setSortBy(ItemListSortBy.DPS);
+								setSortDirection(SortDirection.DESC);
+							}}
+						/>
+					)
+				}
 				remove={onRemove && { label: removeButtonLabel(label, key => i18n.t(key)), onClick: onRemove }}
 			/>
 			<ItemListHeaderRow
 				label={label}
 				ep={showEPOptions ? { showValues: showEPValues, tooltipId: `${tooltipId}-ep` } : undefined}
+				dps={itemDps.size ? { tooltipId: `${tooltipId}-dps` } : undefined}
 				sortBy={sortBy}
 				sortDirection={sortDirection}
 				onSort={sort}
@@ -285,6 +313,7 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 				className="mb-0 h-[65dvh] w-full overflow-x-hidden overflow-y-scroll p-0"
 				data-testid="selector-modal-list"
 				data-hide-ep={!showEPValues ? '' : undefined}
+				data-has-dps={itemDps.size ? '' : undefined}
 				tabIndex={0}>
 				<VirtualList
 					count={itemsToDisplay.length}
@@ -300,6 +329,7 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 								label={label}
 								active={row.id === equippedId}
 								ep={showEPOptions ? { ep: computeEP(row.item), equippedEP: comparableEP(row.item) ? equippedEP : null } : undefined}
+								dps={itemDps.size ? { value: itemDps.get(row.id) } : undefined}
 								favourited={isFavourited(row)}
 								favouriteTooltipId={`${tooltipId}-favourite`}
 								compareTooltipId={`${tooltipId}-compare`}
@@ -313,6 +343,7 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 				/>
 			</div>
 			{showEPOptions && <Tooltip id={`${tooltipId}-ep`} content={i18n.t('gear_tab.gear_picker.ep_tooltip')} />}
+			{itemDps.size > 0 && <Tooltip id={`${tooltipId}-dps`} content={i18n.t('gear_tab.gear_picker.item_dps.tooltip')} />}
 			<Tooltip
 				id={`${tooltipId}-favourite`}
 				render={({ activeAnchor }) =>

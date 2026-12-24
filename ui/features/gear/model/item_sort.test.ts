@@ -76,4 +76,15 @@ describe('sortItemIdxs', () => {
 		const rows = [row(1, 100), row(2, 500), row(3, 200)];
 		expect(sort(rows, { isFavourited: itemData => itemData.id === 1 })).toEqual([0, 1, 2]);
 	});
+
+	it('sorts by simmed DPS, with the rows without one last in both directions, highest EP first', () => {
+		const rows = [row(1, 100), row(2, 100), row(3, 100), row(4, 100)];
+		const dps = new Map([
+			[2, 900],
+			[4, 1000],
+		]);
+		const over = { sortBy: ItemListSortBy.DPS, dpsOf: ({ id }: { id: number }) => dps.get(id), computeEP: (item: Item) => item.id };
+		expect(sort(rows, over)).toEqual([3, 1, 2, 0]);
+		expect(sort(rows, { ...over, sortDirection: SortDirection.ASC })).toEqual([1, 3, 2, 0]);
+	});
 });

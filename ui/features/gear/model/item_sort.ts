@@ -8,6 +8,7 @@ import { ItemDataFields, ItemListType, SelectorModalTabs } from '../types';
 export enum ItemListSortBy {
 	EP,
 	ILVL,
+	DPS,
 }
 
 // Procs are most of what trinkets offer, so the trinket slots show no EP and sort by level. Enchants keep EP and sort by it,
@@ -26,13 +27,15 @@ export type SortOptions<T extends ItemListType> = {
 	sortBy: ItemListSortBy;
 	sortDirection: SortDirection;
 	computeEP: (item: T) => number;
+	/** The row's simmed DPS. The DPS sort puts the rows without one last either way, highest EP first. */
+	dpsOf?: (itemData: ItemDataFields<T>) => number | undefined;
 	isFavourited: (itemData: ItemDataFields<T>) => boolean;
 };
 
 export const sortItemIdxs = <T extends ItemListType>(
 	itemIdxs: Array<number>,
 	itemData: Array<ItemDataFields<T>>,
-	{ sortBy, sortDirection, computeEP, isFavourited }: SortOptions<T>,
+	{ sortBy, sortDirection, computeEP, dpsOf, isFavourited }: SortOptions<T>,
 ): number[] => {
 	const ordered = (itemA: T, itemB: T) =>
 		sortDirection === SortDirection.DESC ? ([itemB, itemA] as unknown as [Item, Item]) : ([itemA, itemB] as unknown as [Item, Item]);
@@ -58,6 +61,14 @@ export const sortItemIdxs = <T extends ItemListType>(
 		const itemB = itemData[dataB];
 		if (isFavourited(itemA) && !isFavourited(itemB)) return -1;
 		if (isFavourited(itemB) && !isFavourited(itemA)) return 1;
+
+		if (sortBy === ItemListSortBy.DPS) {
+			const dpsA = dpsOf?.(itemA);
+			const dpsB = dpsOf?.(itemB);
+			if (dpsA !== undefined && dpsB !== undefined) return sortDirection === SortDirection.DESC ? dpsB - dpsA : dpsA - dpsB;
+			if (dpsA !== undefined || dpsB !== undefined) return dpsA !== undefined ? -1 : 1;
+			return computeEP(itemB.item) - computeEP(itemA.item);
+		}
 
 		return sortFn(itemA.item, itemB.item);
 	});

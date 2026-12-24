@@ -113,7 +113,8 @@ export interface SelectorModalProps {
 	state: SelectorModalState;
 	/** Prefixes the pane and tab ids, so two instances on one page can be told apart. */
 	id?: string;
-	/** The rail opens each slot with the *equipped* item, so an instance editing anything else omits it. */
+	/** The rail opens each slot with the *equipped* item, so an instance editing anything else omits it. The
+	 *  items tab sims its items only beside it, since the sim puts each on the player's own gear. */
 	rail?: boolean;
 }
 
@@ -184,7 +185,7 @@ export const SelectorModal = ({ state, id = DEFAULT_MODAL_ID, rail = true }: Sel
 			title={slot !== null ? (gearData?.itemSlots ?? [slot]).map(translateSlotName).join(' / ') : ''}
 			tabs={tabs.map(tab => ({
 				label: tab.label,
-				pane: slot !== null && <ItemList tab={tab} slot={slot} itemSlots={gearData?.itemSlots} equippedItem={equippedItem} />,
+				pane: slot !== null && <ItemList tab={tab} slot={slot} itemSlots={gearData?.itemSlots} equippedItem={equippedItem} simsItems={rail} />,
 			}))}
 			activeTab={activeTab?.label ?? null}
 			onSelectTab={next => request && setSelected({ sequence: request.sequence, tab: next })}

@@ -38,4 +38,6 @@ export const ItemsTab: Story = {
 
 export const EnchantsTab: Story = { args: { label: SelectorModalTabs.Enchants } };
 
+export const WithDps: Story = { args: { dps: { tooltipId: 'dps-tooltip' }, sortBy: ItemListSortBy.DPS } };
+
 export const EpHidden: Story = { args: { ep: { showValues: false, tooltipId: 'ep-tooltip' } } };

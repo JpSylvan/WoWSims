@@ -623,7 +623,20 @@
 				"ilvl": "ILvl",
 				"item": "Item",
 				"source": "Source",
-				"ep": "EP"
+				"ep": "EP",
+				"dps": "DPS"
+			},
+			"item_dps": {
+				"simulate": "Sim {{count}} items",
+				"simulate_one": "Sim {{count}} item",
+				"simulate_other": "Sim {{count}} items",
+				"simulate_timed": "Sim {{count}} items (~{{duration}})",
+				"simulate_timed_one": "Sim {{count}} item (~{{duration}})",
+				"simulate_timed_other": "Sim {{count}} items (~{{duration}})",
+				"done": "All items simmed",
+				"stop": "Stop",
+				"time_left": "{{progress}}, {{duration}} left",
+				"tooltip": "Simulated DPS with each listed item equipped in this slot, and the difference to your current gear. A grey difference is within its margin of error. Only the items the search and filters show are simulated."
 			},
 			"sorted_ascending": "sorted ascending",
 			"sorted_descending": "sorted descending",
