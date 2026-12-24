@@ -89,6 +89,13 @@ func (unit *Unit) CanQueueSpell(sim *Simulation) bool {
 	return (unit.QueuedSpell == nil) || (unit.QueuedSpell.QueueInitiatedAt != sim.CurrentTime)
 }
 
+// Whether the GCD or the spell's cooldown ends after the spell queue window. CanQueue is then false on any target.
+func (spell *Spell) outsideQueueWindow(sim *Simulation) bool {
+	windowEnd := sim.CurrentTime + MaxSpellQueueWindow
+	return spell.DefaultCast.GCD > 0 && spell.Unit.GCD.ReadyAt() > windowEnd ||
+		BothTimersReadyAt(spell.CD.Timer, spell.SharedCD.Timer) > windowEnd
+}
+
 // Returns whether the spell could be queued by the player at the current time using the
 // game's spell queueing functionality. Assumes the maximum spell queue window of 400ms
 // that the game allows.

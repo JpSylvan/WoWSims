@@ -120,6 +120,23 @@ func TestOOMTracking(t *testing.T) {
 		}
 	})
 
+	t.Run("a Can Cast on an unaffordable spell is OOM while the line's own spell is on cooldown", func(t *testing.T) {
+		var costly *Spell
+		ct := newManaTickTest(func(char *Character) *Spell {
+			costly = char.RegisterSpell(manaSpellConfig(910333, unaffordableCost, 0, new([]time.Duration)))
+			config := manaSpellConfig(910334, 100, 0, new([]time.Duration))
+			config.Cast.CD = Cooldown{Timer: char.NewTimer(), Duration: time.Minute}
+			return char.RegisterSpell(config)
+		})
+		costly.finalize()
+		ct.spell.CD.Set(time.Minute)
+		ct.startEntries(newAPLActionEntry(&APLValueSpellCanCast{spell: costly}, ct.castOf(ct.spell)))
+		ct.runUntil(time.Second)
+		if !ct.fw.IsOOM() || ct.fw.Metrics.FirstOOMTimestamp != 0 {
+			t.Errorf("OOM %v from %v, want OOM from the pull", ct.fw.IsOOM(), ct.fw.Metrics.FirstOOMTimestamp)
+		}
+	})
+
 	t.Run("an unaffordable cast-time spell is not OOM while the unit moves", func(t *testing.T) {
 		ct := newManaTickTest(func(char *Character) *Spell {
 			return char.RegisterSpell(manaSpellConfig(910330, unaffordableCost, 2*time.Second, new([]time.Duration)))

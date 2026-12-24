@@ -10,6 +10,7 @@ type APLAction struct {
 	condition APLValue
 	impl      APLActionImpl
 	spell     *Spell // The spell a cast action casts or queues, whose queue check runs before the condition.
+	timed     *Spell // The spell whose GCD and cooldown are checked before the condition, or nil when the condition runs first.
 	entryPath string // The path of the config entry the action runs for; empty outside APL rotations.
 	rot       *APLRotation
 }
@@ -24,9 +25,38 @@ func (action *APLAction) Finalize(rot *APLRotation) {
 	for _, value := range action.GetAllAPLValues() {
 		value.Finalize(rot)
 	}
+	action.timed = action.spellTimedFirst()
+}
+
+// The spell of an action that casts one spell once, when its condition changes no state. Can Cast can mark the look as
+// waiting on mana (meetsCost), so a condition that reads it always runs.
+func (action *APLAction) spellTimedFirst() *Spell {
+	if action.condition == nil {
+		return nil
+	}
+	switch action.impl.(type) {
+	case *APLActionCastSpell, *APLActionCastFriendlySpell, *APLActionChannelSpell:
+	default:
+		return nil
+	}
+	for unread := []APLValue{action.condition}; len(unread) > 0; {
+		value := unread[len(unread)-1]
+		unread = unread[:len(unread)-1]
+		if value == nil {
+			continue
+		}
+		if _, ok := value.(*APLValueSpellCanCast); ok {
+			return nil
+		}
+		unread = append(unread, value.GetInnerValues()...)
+	}
+	return action.spell
 }
 
 func (action *APLAction) IsReady(sim *Simulation) bool {
+	if action.timed != nil && action.timed.outsideQueueWindow(sim) {
+		return false
+	}
 	return (action.condition == nil || action.condition.GetBool(sim)) && action.impl.IsReady(sim)
 }
 
